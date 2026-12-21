@@ -1,0 +1,41 @@
+# MITNC-1.0 (MIT + NO CLAUDE) - elimcorn
+name: Build Flox APKs
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;28.2.13676358" "cmake;3.22.1"
+      - name: Fetch binary assets
+        run: |
+          mkdir -p core/ui/src/main/res/font app/src/main/res/mipmap-xxxhdpi gradle/wrapper
+          rel=https://github.com/Outfitio/Outfit-Fonts/raw/main/fonts/ttf
+          curl -sfL -o core/ui/src/main/res/font/outfit_regular.ttf "$rel/Outfit-Regular.ttf"
+          curl -sfL -o core/ui/src/main/res/font/outfit_medium.ttf "$rel/Outfit-Medium.ttf" || cp core/ui/src/main/res/font/outfit_regular.ttf core/ui/src/main/res/font/outfit_medium.ttf
+          curl -sfL -o core/ui/src/main/res/font/outfit_semibold.ttf "$rel/Outfit-SemiBold.ttf" || cp core/ui/src/main/res/font/outfit_regular.ttf core/ui/src/main/res/font/outfit_semibold.ttf
+          curl -sfL -o core/ui/src/main/res/font/outfit_bold.ttf "$rel/Outfit-Bold.ttf" || cp core/ui/src/main/res/font/outfit_regular.ttf core/ui/src/main/res/font/outfit_bold.ttf
+          python3 -c "import struct,zlib;w=h=192;raw=b''.join(b'\x00'+bytes([14,14,15,255])*w for _ in range(h));chunk=lambda t,d:struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff);png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>IIBBBBB',w,h,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(raw))+chunk(b'IEND',b'');open('app/src/main/res/mipmap-xxxhdpi/ic_launcher.png','wb').write(png)"
+          curl -sL -o gradle/wrapper/gradle-wrapper.jar https://github.com/gradle/gradle/raw/v8.11.1/gradle/wrapper/gradle-wrapper.jar
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+      - name: Build TV + Phone debug APKs
+        run: ./gradlew :app:assembleTvDebug :app:assemblePhoneDebug --no-daemon
+      - name: Upload APK artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: Flox-APKs
+          path: app/build/outputs/apk/**/Flox-*.apk
