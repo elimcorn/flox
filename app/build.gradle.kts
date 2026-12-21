@@ -13,8 +13,8 @@ android {
         applicationId = "com.flox.tv"
         minSdk = 24
         targetSdk = 35
-        versionCode = 517
-        versionName = "0.5.17"
+        versionCode = 518
+        versionName = "0.5.18"
         multiDexEnabled = true
     }
 

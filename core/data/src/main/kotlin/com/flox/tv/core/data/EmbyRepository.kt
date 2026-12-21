@@ -235,27 +235,38 @@ class EmbyRepository(
     ): List<MediaItem> = withContext(Dispatchers.IO) {
         val s = requireSession()
         val includeTypes = resolveIncludeItemTypes(collectionType)
-        val raw = api.getLatestItems(
-            userId = s.userId,
-            parentId = parentId,
-            includeItemTypes = includeTypes,
-            limit = limit
+        // MITNC-1.0 v0.5.18: 公益服/魔改服常见空结果自愈——严格类型过滤为空时
+        // 放宽 IncludeItemTypes 再试；请求抛错时用最小 Fields 重试，避免整行消失。
+        val attempts: List<suspend () -> List<BaseItemDto>> = listOf(
+            { api.getLatestItems(s.userId, parentId, includeTypes, limit) },
+            { api.getLatestItems(s.userId, parentId, null, limit) },
+            { api.getLatestItems(s.userId, parentId, null, limit, fields = "Overview,ProductionYear") }
         )
-        raw.map { it.toDomain(s.baseUrl, s.accessToken) }.filter { isPlayableMediaType(it) }
+        var lastError: Throwable? = null
+        for (attempt in attempts) {
+            val res = runCatching { attempt() }
+            res.onSuccess { raw ->
+                val items = raw.map { it.toDomain(s.baseUrl, s.accessToken) }
+                    .filter { isPlayableMediaType(it) }
+                if (items.isNotEmpty()) return@withContext items
+            }.onFailure { lastError = it }
+        }
+        if (lastError != null) throw lastError!!
+        emptyList()
     }
 
     suspend fun getLatestMovies(limit: Int = 20): List<MediaItem> = withContext(Dispatchers.IO) {
         val s = requireSession()
         api.getLatestItems(s.userId, includeItemTypes = "Movie", limit = limit)
             .map { it.toDomain(s.baseUrl, s.accessToken) }
-            .filter { it.type == MediaType.MOVIE }
+            .filter { isPlayableMediaType(it) }
     }
 
     suspend fun getLatestSeries(limit: Int = 20): List<MediaItem> = withContext(Dispatchers.IO) {
         val s = requireSession()
         api.getLatestItems(s.userId, includeItemTypes = "Series", limit = limit)
             .map { it.toDomain(s.baseUrl, s.accessToken) }
-            .filter { it.type == MediaType.SERIES }
+            .filter { isPlayableMediaType(it) }
     }
 
     suspend fun getPlayHistory(limit: Int = 50): List<MediaItem> = withContext(Dispatchers.IO) {

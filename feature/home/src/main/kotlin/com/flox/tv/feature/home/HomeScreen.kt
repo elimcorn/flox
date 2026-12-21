@@ -234,6 +234,9 @@ fun HomeScreen(
     var serverIcons by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     var favoriteItems by remember(accountKey) { mutableStateOf<List<MediaItem>>(emptyList()) }
     var isOfflineCacheMode by remember(accountKey) { mutableStateOf(false) }
+    // MITNC-1.0 v0.5.18: 首页加载/错误状态，禁止静默空白
+    var homeLoading by remember(accountKey) { mutableStateOf(true) }
+    var homeError by remember(accountKey) { mutableStateOf<String?>(null) }
 
     // Server Management state (媒体库 tab) + In-Place Speed Test (v0.5.3 Req #14)
     var accounts by remember { mutableStateOf<List<AccountEntity>>(emptyList()) }
@@ -399,6 +402,9 @@ fun HomeScreen(
     val latestAccountKey by rememberUpdatedState(accountKey)
 
     suspend fun loadHomeWithSwr() = coroutineScope {
+        homeLoading = true
+        homeError = null
+        val loadErrors = mutableListOf<String>()
         val expectedAccountKey = accountKey
         val cachedMap = embyRepository.loadCachedHomeSections()
         if (latestAccountKey != expectedAccountKey) return@coroutineScope
@@ -425,12 +431,6 @@ fun HomeScreen(
         val featuredDeferred = async { runCatching { embyRepository.getFeaturedItems() } }
         val resumeDeferred = async { runCatching { embyRepository.getResumeItems(limit = 10) } }
         val nextUpDeferred = async { runCatching { embyRepository.getNextUpItems(limit = 20) } }
-        featuredDeferred.await().onSuccess { fresh ->
-            if (fresh.isNotEmpty()) {
-                featuredItems = fresh
-                embyRepository.saveHomeSectionCache("featured", "精选", fresh)
-            }
-        }
         val resumeRes = resumeDeferred.await()
         if (latestAccountKey != expectedAccountKey) return@coroutineScope
         val libsRes = runCatching { embyRepository.getLibraries() }
@@ -452,7 +452,8 @@ fun HomeScreen(
                     embyRepository.saveHomeSectionCache("resume", "继续观看", fresh)
                 }
             },
-            onFailure = {
+            onFailure = { e ->
+                loadErrors.add("继续观看：${e.message}")
                 if (initialResume.isNotEmpty()) {
                     anyFailedWithCache = true
                     builtSections.add(
@@ -478,6 +479,7 @@ fun HomeScreen(
             }
         }
 
+        libsRes.onFailure { loadErrors.add("媒体库列表：${it.message}") }
         val libraries = libsRes.getOrDefault(emptyList())
         if (libraries.isNotEmpty()) {
             // Fetch Latest for each actual Emby Library in parallel (Flow-aligned!)
@@ -512,16 +514,18 @@ fun HomeScreen(
                 }
             }.awaitAll()
             builtSections.addAll(libResults.filter { it.items.isNotEmpty() || it.error != null })
-        } else {
-            // Fallback to Movies + Series if Views returned empty
+            libResults.filter { it.error != null }.forEach { loadErrors.add(it.error!!) }
+        }
+        if (builtSections.isEmpty()) {
+            // Fallback to Movies + Series if Views/latest returned empty (v0.5.18)
             val mDeferred = async { runCatching { embyRepository.getLatestMovies(20) } }
             val sDeferred = async { runCatching { embyRepository.getLatestSeries(20) } }
-            mDeferred.await().onSuccess { movies ->
+            mDeferred.await().onFailure { loadErrors.add("最新电影：${it.message}") }.onSuccess { movies ->
                 if (movies.isNotEmpty()) {
                     builtSections.add(HomeSectionState("latest_movies", "最新电影", movies, isLoading = false))
                 }
             }
-            sDeferred.await().onSuccess { series ->
+            sDeferred.await().onFailure { loadErrors.add("最新剧集：${it.message}") }.onSuccess { series ->
                 if (series.isNotEmpty()) {
                     builtSections.add(HomeSectionState("latest_series", "最新剧集", series, isLoading = false))
                 }
@@ -544,7 +548,23 @@ fun HomeScreen(
         }
 
         if (latestAccountKey != expectedAccountKey) return@coroutineScope
+        if (builtSections.isEmpty()) {
+            homeError = buildString {
+                append("服务器已登录，但没拉到媒体内容（媒体库 ${libraries.size} 个）。")
+                if (loadErrors.isNotEmpty()) append("\n" + loadErrors.distinct().joinToString("\n"))
+                else append("\n服务器返回为空，请确认该账号有媒体库权限，或点重试。")
+            }
+        }
         sections = builtSections
+        homeLoading = false
+        // featured 最后落地，不阻塞首页主体
+        featuredDeferred.await().onFailure { if (homeError == null && sections.isEmpty()) homeError = "精选加载失败：${it.message}" }
+            .onSuccess { fresh ->
+                if (fresh.isNotEmpty()) {
+                    featuredItems = fresh
+                    embyRepository.saveHomeSectionCache("featured", "精选", fresh)
+                }
+            }
         runCatching { embyRepository.getCurrentServerMediaCounts() }
             .onSuccess { activeMediaCounts = it }
         if (focusedItem == null) {
@@ -805,7 +825,14 @@ fun HomeScreen(
 
                                 if (sections.isEmpty()) {
                                     item(key = "empty_home") {
-                                        EmptyStateView("当前服务器暂无可展示的媒体内容，请检查服务器媒体库或切换服务器")
+                                        if (homeLoading) {
+                                            SkeletonRow(title = "正在加载媒体内容…")
+                                        } else {
+                                            ErrorRetryView(
+                                                message = homeError ?: "当前服务器暂无可展示的媒体内容，请检查服务器媒体库或切换服务器",
+                                                onRetry = { scope.launch { loadHomeWithSwr() } }
+                                            )
+                                        }
                                     }
                                 }
 

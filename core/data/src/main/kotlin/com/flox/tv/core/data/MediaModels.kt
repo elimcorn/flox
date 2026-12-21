@@ -220,7 +220,7 @@ object ImageUrlBuilder {
 
 fun BaseItemDto.toDomain(baseUrl: String, accessToken: String? = null): MediaItem {
     val mediaType = when (type.lowercase()) {
-        "movie" -> MediaType.MOVIE
+        "movie", "video", "musicvideo" -> MediaType.MOVIE
         "series" -> MediaType.SERIES
         "season" -> MediaType.SEASON
         "episode" -> MediaType.EPISODE
