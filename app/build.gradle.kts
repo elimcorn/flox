@@ -15,6 +15,7 @@ android {
         targetSdk = 35
         versionCode = 516
         versionName = "0.5.16"
+        multiDexEnabled = true
     }
 
     // MITNC-1.0 v0.5.16: tv flavor = armeabi-v7a 32-bit; phone flavor = arm64-v8a.
