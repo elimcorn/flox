@@ -193,6 +193,7 @@ object DolbyVisionTierPlanner {
             }
         }
     }
+    }
 
     private fun planProfile7(caps: DeviceCaps, settings: UserSettings): HdrPlan {
         // Respect explicit user override first
