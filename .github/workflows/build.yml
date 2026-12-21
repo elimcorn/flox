@@ -31,7 +31,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
       - name: Build TV + Phone debug APKs
-        run: ./gradlew :app:assembleTvDebug :app:assemblePhoneDebug --no-daemon
+        run: chmod +x gradlew && ./gradlew :app:assembleTvDebug :app:assemblePhoneDebug --no-daemon
       - name: Upload APK artifacts
         uses: actions/upload-artifact@v4
         with:
