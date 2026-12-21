@@ -1,11 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- MITNC-1.0: phone flavor overlay - portrait allowed, PiP capable -->
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
     <application>
         <activity
             android:name=".MainActivity"
             android:screenOrientation="unspecified"
             android:supportsPictureInPicture="true"
-            android:resizeableActivity="true" />
+            android:resizeableActivity="true"
+            tools:replace="android:screenOrientation" />
     </application>
 </manifest>

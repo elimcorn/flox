@@ -257,7 +257,6 @@ object DolbyVisionTierPlanner {
 
         return planSdrTonemap(SourceHdrType.DV_P7, caps, settings, "SDR 设备对 DV P7 走色调映射输出")
     }
-    }
 
     private fun planSdrTonemap(
         sourceHdr: SourceHdrType,
