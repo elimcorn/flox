@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!--
+        System-level default DENY for all cleartext HTTP traffic.
+        Only localhost/127.0.0.1 are permitted by OS policy; user-configured HTTP Emby servers
+        are exclusively routed via Flox's ScopedCleartextInterceptor + AllowlistedHttp1Transport
+        after explicit host allowlist verification.
+    -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="false">localhost</domain>
+        <domain includeSubdomains="false">127.0.0.1</domain>
+    </domain-config>
+</network-security-config>
