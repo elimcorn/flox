@@ -84,6 +84,8 @@ import com.flox.tv.core.ui.LocalAccentColor
 import com.flox.tv.core.ui.LocalFloxPalette
 import com.flox.tv.core.ui.MediaActionDialog
 import com.flox.tv.core.ui.OverscanBox
+import com.flox.tv.core.ui.PhoneBottomNav
+import com.flox.tv.core.ui.isPhoneLayout
 import com.flox.tv.core.ui.PosterPlaceholder
 import com.flox.tv.core.ui.PosterRow
 import com.flox.tv.core.ui.ProvideHorizontalTvScroll
@@ -646,7 +648,7 @@ fun HomeScreen(
         OverscanBox(overscanPercent = overscanPercent) {
             Column(modifier = Modifier.fillMaxSize()) {
                 // Centered 5-Tab Top Navigation Bar (hidden inside Settings L2 to prevent focus flash-back to Home)
-                if (!(activeTopTab == HomeTopTab.SETTINGS && settingsSubPageActive)) {
+                if (!isPhoneLayout() && !(activeTopTab == HomeTopTab.SETTINGS && settingsSubPageActive)) {
                     Box(
                         modifier = Modifier.fillMaxWidth(),
                         contentAlignment = Alignment.Center
@@ -737,8 +739,8 @@ fun HomeScreen(
                         ProvideVerticalTvScroll {
                             LazyColumn(
                                 state = verticalListState,
-                                verticalArrangement = Arrangement.spacedBy(24.dp),
-                                contentPadding = PaddingValues(top = 4.dp, bottom = 56.dp),
+                                verticalArrangement = Arrangement.spacedBy(if (isPhoneLayout()) 16.dp else 24.dp),
+                                contentPadding = PaddingValues(top = 4.dp, bottom = if (isPhoneLayout()) 88.dp else 56.dp),
                                 modifier = Modifier.fillMaxSize()
                             ) {
                                 if (accounts.isNotEmpty()) {
@@ -1497,6 +1499,19 @@ fun HomeScreen(
                     }
                 }
             }
+        }
+        if (isPhoneLayout()) {
+            PhoneBottomNav(
+                selectedKey = activeTopTab.name,
+                onSelect = { key ->
+                    val tab = HomeTopTab.valueOf(key)
+                    activeTopTab = tab
+                    if (tab == HomeTopTab.HOME) scope.launch { loadHomeWithSwr() }
+                    if (tab == HomeTopTab.HISTORY) scope.launch { loadHistoryList() }
+                    if (tab == HomeTopTab.SERVERS) scope.launch { loadServersList() }
+                },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
         }
     }
 }

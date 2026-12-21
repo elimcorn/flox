@@ -70,6 +70,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import com.flox.tv.core.ui.MediaActionDialog
 import com.flox.tv.core.ui.OverscanBox
+import com.flox.tv.core.ui.isPhoneLayout
 import com.flox.tv.core.ui.PosterCard
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -193,7 +194,7 @@ fun LibraryListScreen(
                     !isLoading && libraries.isEmpty() -> EmptyStateView("该账号下暂无可见媒体库")
                     else -> {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(4),
+                            columns = GridCells.Fixed(if (isPhoneLayout()) 3 else 4),
                             horizontalArrangement = Arrangement.spacedBy(20.dp),
                             verticalArrangement = Arrangement.spacedBy(20.dp),
                             contentPadding = PaddingValues(4.dp)
@@ -375,7 +376,7 @@ fun LibraryDetailScreen(
                     !isLoading && items.isEmpty() -> EmptyStateView("当前筛选条件下暂无内容")
                     else -> {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(5),
+                            columns = GridCells.Fixed(if (isPhoneLayout()) 3 else 5),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalArrangement = Arrangement.spacedBy(22.dp),
                             contentPadding = PaddingValues(8.dp)
@@ -466,7 +467,7 @@ fun CollectionsScreen(
                     collections.isEmpty() -> EmptyStateView("服务器中暂无合集")
                     else -> {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(5),
+                            columns = GridCells.Fixed(if (isPhoneLayout()) 3 else 5),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalArrangement = Arrangement.spacedBy(22.dp),
                             contentPadding = PaddingValues(8.dp)
@@ -553,7 +554,7 @@ fun CollectionDetailScreen(
                     items.isEmpty() -> EmptyStateView("该合集中暂无条目")
                     else -> {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(5),
+                            columns = GridCells.Fixed(if (isPhoneLayout()) 3 else 5),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalArrangement = Arrangement.spacedBy(22.dp),
                             contentPadding = PaddingValues(8.dp)
@@ -649,7 +650,7 @@ fun FavoritesScreen(
                     items.isEmpty() -> EmptyStateView("暂无收藏影片，长按任意海报或进入详情页即可收藏")
                     else -> {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(5),
+                            columns = GridCells.Fixed(if (isPhoneLayout()) 3 else 5),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalArrangement = Arrangement.spacedBy(22.dp),
                             contentPadding = PaddingValues(8.dp)
@@ -823,7 +824,7 @@ fun SearchScreen(
                     results.isEmpty() -> EmptyStateView("未找到与「$query」匹配的媒体")
                     else -> {
                         LazyVerticalGrid(
-                            columns = GridCells.Fixed(5),
+                            columns = GridCells.Fixed(if (isPhoneLayout()) 3 else 5),
                             horizontalArrangement = Arrangement.spacedBy(18.dp),
                             verticalArrangement = Arrangement.spacedBy(22.dp),
                             contentPadding = PaddingValues(8.dp)

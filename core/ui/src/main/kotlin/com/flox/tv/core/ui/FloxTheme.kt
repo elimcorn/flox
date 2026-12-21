@@ -384,13 +384,14 @@ fun FloxTheme(
     val widthDp = LocalConfiguration.current.screenWidthDp
     val baseScale = remember(widthDp) {
         when {
-            widthDp in 1..780 -> 0.94f
+            widthDp in 1..599 -> 0.72f
+            widthDp in 600..780 -> 0.94f
             widthDp >= 1200 -> 1.06f
             else -> 1.0f
         }
     }
     val uiScale = remember(baseScale, calibration.uiScalePercent) {
-        (baseScale * (calibration.uiScalePercent.coerceIn(85, 115) / 100f)).coerceIn(0.82f, 1.25f)
+        (baseScale * (calibration.uiScalePercent.coerceIn(85, 115) / 100f)).coerceIn(0.68f, 1.25f)
     }
     val typography = remember(uiScale) { buildFloxTypography(uiScale) }
     val useDark = when (themeMode) {

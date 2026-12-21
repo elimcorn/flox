@@ -79,6 +79,7 @@ import com.flox.tv.core.ui.LocalAccentColor
 import com.flox.tv.core.ui.LocalFloxPalette
 import com.flox.tv.core.ui.PosterRow
 import com.flox.tv.core.ui.OverscanBox
+import com.flox.tv.core.ui.isPhoneLayout
 import com.flox.tv.core.ui.PosterPlaceholder
 import kotlinx.coroutines.launch
 
@@ -319,19 +320,19 @@ fun MediaDetailScreen(
 
                     LazyColumn(
                         state = detailListState,
-                        verticalArrangement = Arrangement.spacedBy(22.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (isPhoneLayout()) 16.dp else 22.dp),
                         modifier = Modifier.fillMaxSize()
                     ) {
                         item {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(30.dp),
+                                horizontalArrangement = Arrangement.spacedBy(if (isPhoneLayout()) 16.dp else 30.dp),
                                 verticalAlignment = Alignment.Top,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 // Left 2:3 Poster with cinema elevation
                                 Box(
                                     modifier = Modifier
-                                        .width(200.dp)
+                                        .width(if (isPhoneLayout()) 120.dp else 200.dp)
                                         .aspectRatio(2f / 3f)
                                         .shadow(20.dp, RoundedCornerShape(FloxTokens.RadiusMedium))
                                         .clip(RoundedCornerShape(FloxTokens.RadiusMedium))
@@ -884,7 +885,7 @@ private fun EpisodeCard(
         focusedScale = 1.06f,
         onFocusedChanged = { focused = it },
         modifier = Modifier
-            .width(264.dp)
+            .width(if (isPhoneLayout()) 200.dp else 264.dp)
             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
             .zIndex(if (focused) 4f else 0f)
     ) {
@@ -991,7 +992,7 @@ private fun PersonCard(
         borderColor = Color.Transparent,
         focusedBorderColor = palette.borderFocus,
         focusedScale = 1.06f,
-        modifier = Modifier.width(126.dp)
+        modifier = Modifier.width(if (isPhoneLayout()) 96.dp else 126.dp)
     ) {
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,

@@ -154,6 +154,7 @@ fun OverscanBox(
     content: @Composable BoxScope.() -> Unit
 ) {
     val scale = LocalUiScale.current
+    val phone = isPhoneLayout()
     val cal = LocalScreenCalibration.current
     val effectiveOverscan = maxOf(overscanPercent, cal.overscanPercent).coerceIn(0, 8)
     val extraH = (effectiveOverscan * 8).dp
@@ -162,7 +163,7 @@ fun OverscanBox(
         modifier = modifier
             .fillMaxSize()
             .offset(x = cal.offsetXDp.dp, y = cal.offsetYDp.dp)
-            .padding(horizontal = (40f * scale).dp + extraH, vertical = (20f * scale).dp + extraV),
+            .padding(horizontal = if (phone) 16.dp else (40f * scale).dp + extraH, vertical = if (phone) 8.dp else (20f * scale).dp + extraV),
         content = content
     )
 }
@@ -801,7 +802,7 @@ fun HeroCarouselBanner(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(332.dp)
+            .height(if (isPhoneLayout()) 208.dp else 332.dp)
             .clip(bannerShape)
             .background(if (palette.isDark) palette.surface else Color(0xFF1A1F2B))
             .border(if (heroHasFocus) 3.dp else 1.dp, if (heroHasFocus) Color.White else palette.borderSubtle, bannerShape)
@@ -846,7 +847,7 @@ fun HeroCarouselBanner(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(horizontal = 36.dp, vertical = 24.dp),
+                .padding(horizontal = if (isPhoneLayout()) 16.dp else 36.dp, vertical = if (isPhoneLayout()) 14.dp else 24.dp),
             verticalArrangement = Arrangement.Bottom,
             horizontalAlignment = Alignment.Start
         ) {
@@ -895,7 +896,7 @@ fun PosterCard(
     val uiScale = LocalUiScale.current
     val palette = LocalFloxPalette.current
     val context = LocalContext.current
-    val scaledWidth = cardWidth * uiScale
+    val scaledWidth = if (isPhoneLayout()) 104.dp else cardWidth * uiScale
     var focused by remember { mutableStateOf(false) }
     val techTags = remember(item.id, item.mediaSources) { extractTechTags(item) }
     val cardShape = RoundedCornerShape(FloxTokens.RadiusMedium)
@@ -1234,8 +1235,8 @@ fun PosterRow(
             LazyRow(
                 state = listState,
                 // MITNC-1.0 v0.5.16: Flow 量测横向间距约 12dp
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(vertical = 18.dp, horizontal = 14.dp)
+                horizontalArrangement = Arrangement.spacedBy(if (isPhoneLayout()) 10.dp else 12.dp),
+                contentPadding = PaddingValues(vertical = if (isPhoneLayout()) 6.dp else 18.dp, horizontal = if (isPhoneLayout()) 2.dp else 14.dp)
             ) {
                 itemsIndexed(items, key = { _, it -> "${title}_${it.id}" }) { index, item ->
                     PosterCard(
@@ -1279,7 +1280,7 @@ fun SkeletonRow(title: String, count: Int = 6) {
         )
         Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
             repeat(count) {
-                Column(modifier = Modifier.width(156.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.width(if (isPhoneLayout()) 104.dp else 156.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -1402,7 +1403,7 @@ fun ContinueWatchingLandscapeCard(
     }
 
     Column(
-        modifier = modifier.width(276.dp).zIndex(if (isFocused) 2f else 0f),
+        modifier = modifier.width(if (isPhoneLayout()) 224.dp else 276.dp).zIndex(if (isFocused) 2f else 0f),
         verticalArrangement = Arrangement.spacedBy(7.dp)
     ) {
         TvSurface(
@@ -1410,7 +1411,7 @@ fun ContinueWatchingLandscapeCard(
             onLongClick = onLongClick?.let { cb -> { cb(item) } },
             modifier = Modifier
                 .fillMaxWidth()
-                .height(154.dp)
+                .height(if (isPhoneLayout()) 126.dp else 154.dp)
                 .let { m -> if (focusRequester != null) m.focusRequester(focusRequester) else m }
                 .onFocusChanged { st ->
                     isFocused = st.isFocused

@@ -87,6 +87,7 @@ import com.flox.tv.core.ui.FloxTokens
 import com.flox.tv.core.ui.LocalAccentColor
 import com.flox.tv.core.ui.LocalFloxPalette
 import com.flox.tv.core.ui.OverscanBox
+import com.flox.tv.core.ui.isPhoneLayout
 import com.flox.tv.core.ui.ProvideStableFormScroll
 import com.flox.tv.core.ui.generateQrCodeBitmap
 import kotlinx.coroutines.launch
@@ -330,7 +331,7 @@ fun SettingsContent(
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(horizontal = 22.dp, vertical = 18.dp),
+                                        .padding(horizontal = if (isPhoneLayout()) 16.dp else 22.dp, vertical = if (isPhoneLayout()) 14.dp else 18.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
